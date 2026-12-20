@@ -14,6 +14,8 @@ jobs:
         run: |
           sw_vers
           swiftc --version
+      - name: Run the layout tests
+        run: ./test.sh
       - name: Build the app
         run: ./build.sh
       - name: Check the bundle
