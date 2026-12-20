@@ -43,6 +43,14 @@ On first run macOS asks for two permissions:
 
 Nothing is recorded, saved or sent anywhere. The app has no network code.
 
+## Tests
+
+```sh
+./test.sh
+```
+
+Runs the tests for the layout maths (`Layout.swift`): merged display size, bezel gap and each monitor's slice, for side-by-side, stacked and grid arrangements. They need no monitors and no Xcode project.
+
 ## Options
 
 All options are in the menu bar icon's menu.
