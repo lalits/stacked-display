@@ -1,0 +1,22 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Show toolchain
+        run: |
+          sw_vers
+          swiftc --version
+      - name: Build the app
+        run: ./build.sh
+      - name: Check the bundle
+        run: |
+          test -x "$HOME/Applications/StackedDisplay.app/Contents/MacOS/StackedDisplay"
+          codesign --verify --verbose "$HOME/Applications/StackedDisplay.app"

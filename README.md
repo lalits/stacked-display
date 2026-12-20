@@ -1,5 +1,7 @@
 # StackedDisplay
 
+[![Build](https://github.com/lalits/stacked-display/actions/workflows/build.yml/badge.svg)](https://github.com/lalits/stacked-display/actions/workflows/build.yml)
+
 Make macOS treat two or more monitors as **one display**.
 
 macOS has no display spanning: every monitor is its own desktop, a window cannot be maximised across two of them, and stacked or side-by-side portable monitors always behave as separate screens. StackedDisplay sits in the menu bar and merges the monitors you pick into a single large display that windows, the Dock and full-screen apps all see as one screen.
