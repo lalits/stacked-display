@@ -60,18 +60,6 @@ func externals() -> [Disp] {
     return out
 }
 
-func union(_ rs: [CGRect]) -> CGRect { rs.dropFirst().reduce(rs.first ?? .zero) { $0.union($1) } }
-
-/// Push monitors apart by `gap` points per bezel, so the picture skips what a bezel would hide.
-func applyGap(_ rects: [String: CGRect], gap: CGFloat) -> [String: CGRect] {
-    guard gap > 0 else { return rects }
-    return rects.mapValues { r in
-        let cols = Set(rects.values.filter { $0.maxX <= r.minX + 1 }.map { $0.maxX.rounded() }).count
-        let rows = Set(rects.values.filter { $0.maxY <= r.minY + 1 }.map { $0.maxY.rounded() }).count
-        return r.offsetBy(dx: gap * CGFloat(cols), dy: gap * CGFloat(rows))
-    }
-}
-
 enum State { case idle, starting, active }
 
 // MARK: - app
@@ -165,8 +153,7 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate, SCStreamOutput
         if parked, sel.allSatisfy({ lastLayout[$0.key] != nil }) {
             for s in sel { rects[s.key] = lastLayout[s.key] }
         } else {
-            let u = union(sel.map { CGDisplayBounds($0.id) })
-            for s in sel { rects[s.key] = CGDisplayBounds(s.id).offsetBy(dx: -u.minX, dy: -u.minY) }
+            rects = normalise(Dictionary(uniqueKeysWithValues: sel.map { ($0.key, CGDisplayBounds($0.id)) }))
         }
         lastLayout = rects
         if !parked {
@@ -385,7 +372,7 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate, SCStreamOutput
             view.wantsLayer = true; view.layer?.masksToBounds = true; view.layer?.backgroundColor = NSColor.black.cgColor
             // The layer holds the whole merged picture; shift it so this monitor's slice shows.
             let l = CALayer()
-            l.frame = CGRect(x: -a.rel.minX, y: -(canvas.height - a.rel.maxY), width: canvas.width, height: canvas.height)
+            l.frame = sliceFrame(rel: a.rel, canvas: canvas)
             l.contentsGravity = .resize; l.magnificationFilter = .nearest; l.minificationFilter = .linear
             l.actions = ["contents": NSNull(), "bounds": NSNull(), "position": NSNull()]
             view.layer?.addSublayer(l)
